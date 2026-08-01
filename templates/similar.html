@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}{{ target.get('Name', query) }} · FIFA 20 Style Explorer{% endblock %}
+{% block heading %}{{ target.get('Name', query) }}{% endblock %}
+{% block sub %}Skill profile, cluster membership, and nearest stylistic neighbours.{% endblock %}
+
+{% block content %}
+
+<!-- ── player card ─────────────────────────────────────────────── -->
+<div class="player-card">
+  <div class="player-card-header">
+    <p class="eyebrow">Searched player</p>
+    <p class="name">{{ target.get('Name', query) }}</p>
+    <div class="chips">
+      {% if target.get('PrimaryPosition') %}<span class="chip">{{ target.PrimaryPosition }}</span>{% endif %}
+      {% if target.get('Overall') %}<span class="chip">OVR {{ target.Overall }}</span>{% endif %}
+      {% if target.get('Age') %}<span class="chip">Age {{ target.Age }}</span>{% endif %}
+      {% if target.get('Club') %}<span class="chip">{{ target.Club }}</span>{% endif %}
+      <span class="chip gold">
+        Cluster {{ target.Cluster }}{% if cluster_names.get(target.Cluster|string) %} · {{ cluster_names[target.Cluster|string] }}{% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ── charts row ─────────────────────────────────────────────── -->
+{% if target_skills %}
+<div class="viz-grid">
+
+  <!-- radar chart -->
+  <div class="viz-card">
+    <p class="viz-title">Skill radar</p>
+    <p class="viz-sub">Click any row in the table below to overlay a comparison player.</p>
+    <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+  </div>
+
+  <!-- bar comparison chart -->
+  <div class="viz-card">
+    <p class="viz-title">Attribute comparison</p>
+    <p class="viz-sub" id="barSubtitle">Showing {{ target.get('Name', query) }} skill values.</p>
+    <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+  </div>
+
+</div>
+
+<!-- second row: cluster donut + top skills -->
+<div class="viz-grid viz-grid-sm">
+
+  <!-- cluster distribution -->
+  <div class="viz-card">
+    <p class="viz-title">Neighbour clusters</p>
+    <p class="viz-sub">How the 10 nearest neighbours are distributed across clusters.</p>
+    <div class="chart-wrap chart-wrap-sm"><canvas id="clusterDonut"></canvas></div>
+  </div>
+
+  <!-- top / bottom skills -->
+  <div class="viz-card">
+    <p class="viz-title">Standout attributes</p>
+    <p class="viz-sub">Highest and lowest skill values for {{ target.get('Name', query) }}.</p>
+    <div class="top-bottom-skills" id="topBottomSkills"></div>
+  </div>
+
+</div>
+{% endif %}
+
+<!-- ── results table ──────────────────────────────────────────── -->
+<p class="section-label">Top {{ rows|length }} nearest neighbours
+  <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:.78rem;color:var(--ink-soft);">
+    — click a row to compare
+  </span>
+</p>
+<div class="table-wrapper">
+  <table id="resultsTable">
+    <thead>
+      <tr>
+        <th style="width:44px">#</th>
+        {% for c in columns %}<th>{{ c }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr class="clickable-row" data-idx="{{ loop.index0 }}">
+        <td><span class="rank">{{ loop.index }}</span></td>
+        {% for c in columns %}
+          <td{% if r[c] is number %} class="num"{% endif %}>{{ r[c] }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ── search again ───────────────────────────────────────────── -->
+<section class="search-section">
+  <form class="search-bar" action="{{ url_for('similar') }}" method="get">
+    <span class="icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </span>
+    <input type="text" name="player" placeholder="Search another player…" required autocomplete="off">
+    <button type="submit">Find similar</button>
+  </form>
+</section>
+
+<!-- ── chart.js + data ─────────────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<!-- pass Flask data safely via JSON blocks (avoids HTML-escaping issues) -->
+<script id="data-target-name"   type="application/json">{{ target.get('Name', query)|tojson }}</script>
+<script id="data-features"      type="application/json">{{ features|tojson }}</script>
+<script id="data-target-skills" type="application/json">{{ target_skills|tojson }}</script>
+<script id="data-similar-skills" type="application/json">{{ similar_skills|tojson }}</script>
+<script id="data-similar-rows"  type="application/json">{{ rows|tojson }}</script>
+<script id="data-cluster-dist"  type="application/json">{{ cluster_dist|tojson }}</script>
+
+<script>
+// ── read data from JSON blocks ──────────────────────────────
+function readData(id) { return JSON.parse(document.getElementById(id).textContent); }
+
+const TARGET_NAME     = readData('data-target-name');
+const FEATURES        = readData('data-features');
+const TARGET_SKILLS   = readData('data-target-skills');
+const SIMILAR_SKILLS  = readData('data-similar-skills');
+const SIMILAR_ROWS    = readData('data-similar-rows');
+const CLUSTER_DIST    = readData('data-cluster-dist');
+const CLUSTER_COLORS  = ['#0B5F8A','#2D936C','#C78B2D','#A0466E','#5B7BA5','#D96846','#6A8E4E','#7C6AAE'];
+
+// pick top 8 features by variance for readable radar
+function pickTopFeatures(features, targetSkills, n) {
+  if (features.length <= n) return features;
+  const sorted = [...features]
+    .filter(f => targetSkills[f] !== undefined)
+    .sort((a, b) => Math.abs(targetSkills[b] - 50) - Math.abs(targetSkills[a] - 50));
+  return sorted.slice(0, n);
+}
+
+const radarFeatures = pickTopFeatures(FEATURES, TARGET_SKILLS, 10);
+const targetVals    = radarFeatures.map(f => TARGET_SKILLS[f] || 0);
+
+// ── radar chart ──────────────────────────────────────────────
+const radarCtx = document.getElementById('radarChart').getContext('2d');
+const radarChart = new Chart(radarCtx, {
+  type: 'radar',
+  data: {
+    labels: radarFeatures,
+    datasets: [{
+      label: TARGET_NAME,
+      data: targetVals,
+      borderColor: '#0B5F8A',
+      backgroundColor: 'rgba(11, 95, 138, 0.15)',
+      borderWidth: 2.5,
+      pointRadius: 3,
+      pointBackgroundColor: '#0B5F8A'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      r: {
+        beginAtZero: true, max: 100,
+        ticks: { stepSize: 20, font: { family: "'Times New Roman'", size: 10 }, backdropColor: 'transparent' },
+        pointLabels: { font: { family: "'Times New Roman'", size: 11 } },
+        grid: { color: 'rgba(0,0,0,0.06)' },
+        angleLines: { color: 'rgba(0,0,0,0.06)' }
+      }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { family: "'Times New Roman'", size: 12 }, padding: 16 } }
+    }
+  }
+});
+
+// ── bar chart ────────────────────────────────────────────────
+const barFeatures = pickTopFeatures(FEATURES, TARGET_SKILLS, 12);
+const barCtx = document.getElementById('barChart').getContext('2d');
+const barChart = new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: barFeatures,
+    datasets: [{
+      label: TARGET_NAME,
+      data: barFeatures.map(f => TARGET_SKILLS[f] || 0),
+      backgroundColor: 'rgba(11, 95, 138, 0.7)',
+      borderColor: '#0B5F8A',
+      borderWidth: 1,
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    scales: {
+      x: { beginAtZero: true, max: 100,
+           ticks: { font: { family: "'Times New Roman'" } },
+           grid: { color: 'rgba(0,0,0,0.04)' } },
+      y: { ticks: { font: { family: "'Times New Roman'", size: 11 } },
+           grid: { display: false } }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { family: "'Times New Roman'", size: 12 }, padding: 16 } }
+    }
+  }
+});
+
+// ── cluster donut ────────────────────────────────────────────
+const donutCtx = document.getElementById('clusterDonut').getContext('2d');
+const clusterLabels = Object.keys(CLUSTER_DIST).map(k => 'Cluster ' + k);
+const clusterVals   = Object.values(CLUSTER_DIST);
+const clusterClrs   = Object.keys(CLUSTER_DIST).map((k, i) => CLUSTER_COLORS[parseInt(k) % CLUSTER_COLORS.length]);
+
+new Chart(donutCtx, {
+  type: 'doughnut',
+  data: {
+    labels: clusterLabels,
+    datasets: [{
+      data: clusterVals,
+      backgroundColor: clusterClrs,
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '55%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { family: "'Times New Roman'", size: 11 }, padding: 12 } }
+    }
+  }
+});
+
+// ── top / bottom skills ──────────────────────────────────────
+(function() {
+  const el = document.getElementById('topBottomSkills');
+  if (!FEATURES.length) return;
+  const entries = FEATURES.filter(f => TARGET_SKILLS[f] !== undefined)
+                          .map(f => ({ name: f, val: TARGET_SKILLS[f] }));
+  entries.sort((a, b) => b.val - a.val);
+  const top3 = entries.slice(0, 3);
+  const bot3 = entries.slice(-3).reverse();
+
+  function makeBar(item, color) {
+    return `<div class="skill-row">
+      <span class="skill-name">${item.name}</span>
+      <div class="skill-track"><div class="skill-fill" style="width:${item.val}%;background:${color}"></div></div>
+      <span class="skill-val">${Math.round(item.val)}</span>
+    </div>`;
+  }
+
+  let html = '<p class="skill-section-label">Strongest</p>';
+  top3.forEach(s => html += makeBar(s, '#2D936C'));
+  html += '<p class="skill-section-label" style="margin-top:16px">Weakest</p>';
+  bot3.forEach(s => html += makeBar(s, '#D96846'));
+  el.innerHTML = html;
+})();
+
+// ── click row → compare ──────────────────────────────────────
+let activeRow = null;
+
+document.querySelectorAll('.clickable-row').forEach(row => {
+  row.addEventListener('click', function() {
+    const idx = parseInt(this.dataset.idx);
+    const rec = SIMILAR_ROWS[idx];
+    const sk  = SIMILAR_SKILLS[idx];
+    const pName = rec.Name || `Player ${idx+1}`;
+
+    // highlight row
+    document.querySelectorAll('.clickable-row').forEach(r => r.classList.remove('active-row'));
+    if (activeRow === idx) {
+      activeRow = null;
+      // remove comparison dataset
+      if (radarChart.data.datasets.length > 1) radarChart.data.datasets.pop();
+      radarChart.update();
+      if (barChart.data.datasets.length > 1) barChart.data.datasets.pop();
+      barChart.update();
+      document.getElementById('barSubtitle').textContent =
+        `Showing ${TARGET_NAME} skill values.`;
+      return;
+    }
+    activeRow = idx;
+    this.classList.add('active-row');
+
+    // radar overlay
+    const compVals = radarFeatures.map(f => sk[f] || 0);
+    if (radarChart.data.datasets.length > 1) radarChart.data.datasets.pop();
+    radarChart.data.datasets.push({
+      label: pName,
+      data: compVals,
+      borderColor: '#C78B2D',
+      backgroundColor: 'rgba(199, 139, 45, 0.12)',
+      borderWidth: 2,
+      pointRadius: 3,
+      pointBackgroundColor: '#C78B2D',
+      borderDash: [5, 3]
+    });
+    radarChart.update();
+
+    // bar overlay
+    const compBarVals = barFeatures.map(f => sk[f] || 0);
+    if (barChart.data.datasets.length > 1) barChart.data.datasets.pop();
+    barChart.data.datasets.push({
+      label: pName,
+      data: compBarVals,
+      backgroundColor: 'rgba(199, 139, 45, 0.6)',
+      borderColor: '#C78B2D',
+      borderWidth: 1,
+      borderRadius: 3
+    });
+    barChart.update();
+
+    document.getElementById('barSubtitle').textContent =
+      `Comparing ${TARGET_NAME} vs ${pName}`;
+
+    // smooth scroll to charts
+    document.querySelector('.viz-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+{% endblock %}

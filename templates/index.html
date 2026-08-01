@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block heading %}Find players who play alike{% endblock %}
+{% block sub %}Search any player to see which skill cluster they belong to and discover
+their nearest stylistic neighbours across the full FIFA 20 dataset.{% endblock %}
+
+{% block content %}
+
+<!-- ── search ─────────────────────────────────────────────────── -->
+<section class="search-section">
+  <form class="search-bar" action="{{ url_for('similar') }}" method="get">
+    <span class="icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </span>
+    <input type="text" name="player" placeholder="Search by player name…" required autocomplete="off">
+    <button type="submit">Find similar</button>
+  </form>
+  <p class="search-hint">Try <code>Messi</code>, <code>De Bruyne</code>, or <code>Kante</code></p>
+</section>
+
+<!-- ── stat pills ─────────────────────────────────────────────── -->
+{% if meta %}
+<div class="stats-row">
+  <div class="stat-pill">
+    <span class="val">{{ meta.n_players }}</span>
+    <span class="lbl">Players</span>
+  </div>
+  <div class="stat-pill">
+    <span class="val">{{ meta.n_features }}</span>
+    <span class="lbl">Skill attributes</span>
+  </div>
+  <div class="stat-pill">
+    <span class="val">{{ meta.n_clusters }}</span>
+    <span class="lbl">Clusters</span>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── cluster overview ───────────────────────────────────────── -->
+{% if cluster_names %}
+<p class="section-label">Discovered clusters</p>
+<div class="cluster-grid">
+  {% for cid, cname in cluster_names.items() %}
+  <div class="cluster-card">
+    <p class="cid">Cluster {{ cid }}</p>
+    <p class="cname">{{ cname }}</p>
+    {% if cluster_counts and cluster_counts.get(cid) %}
+    <p class="ccount">{{ cluster_counts[cid] }} players</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── methodology ────────────────────────────────────────────── -->
+<p class="section-label">How it works</p>
+<div class="method-grid">
+  <div class="method-item">
+    <p class="mi-num">01</p>
+    <p class="mi-title">Feature selection</p>
+    <p class="mi-desc">Overall rating, position and wage are excluded. Clusters capture playing style — shape of strengths — not talent tier.</p>
+  </div>
+  <div class="method-item">
+    <p class="mi-num">02</p>
+    <p class="mi-title">Scaling &amp; reduction</p>
+    <p class="mi-desc">Skill attributes are standardised so that no single stat dominates distance. PCA or similar reduction may follow.</p>
+  </div>
+  <div class="method-item">
+    <p class="mi-num">03</p>
+    <p class="mi-title">K-Means clustering</p>
+    <p class="mi-desc">Players are grouped by proximity in skill space. The optimal k is chosen via silhouette analysis or the elbow method.</p>
+  </div>
+  <div class="method-item">
+    <p class="mi-num">04</p>
+    <p class="mi-title">Neighbour lookup</p>
+    <p class="mi-desc">For any query player, the nearest neighbours by Euclidean distance in skill space are returned — regardless of rating.</p>
+  </div>
+</div>
+
+<div class="callout">
+  <p class="callout-title">Reading the results</p>
+  <p>A 65-rated player can legitimately be the closest match to an 88-rated one.
+  Distance is measured on the skill profile, so what matters is <em>how</em> a player
+  plays, not how highly they are rated overall.</p>
+</div>
+
+{% endblock %}

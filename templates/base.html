@@ -1,0 +1,45 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}FIFA 20 Player Style Explorer{% endblock %}</title>
+<!-- Times New Roman primary; JetBrains Mono for data labels only -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <nav class="top-nav">
+      <a href="{{ url_for('index') }}">Search</a>
+      <a href="{{ url_for('analysis') }}">Analysis</a>
+    </nav>
+    <p class="badge">PRCP-1004 · Unsupervised learning</p>
+    <h1>{% block heading %}Player Style Explorer{% endblock %}</h1>
+    <p class="sub">{% block sub %}{% endblock %}</p>
+  </div>
+</header>
+
+<main class="wrap">
+  {% if error %}
+  <div class="callout warn">
+    <p class="callout-title">Heads up</p>
+    <p>{{ error }}</p>
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+    <p>Similarity is measured in the clustered skill space, not by overall rating.</p>
+    <p>FIFA 20 · K-Means clustering · scikit-learn</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,407 @@
+/* FIFA 20 Player Style Explorer
+   ─────────────────────────────
+   Design language: broadcast scouting panel.
+   Dark header band anchors the page, content sits on warm chalk.
+   Cluster badges use colour-coded pills. Data tables are readable
+   at a glance with monospaced numerals and hover highlighting.     */
+
+/* ── tokens ───────────────────────────────────────────────────── */
+:root {
+  --bg:        #F5F3EF;
+  --surface:   #FFFFFF;
+  --border:    #D8D5CE;
+  --border-lt: #EAE8E3;
+
+  --ink:       #1A1A1A;
+  --ink-mid:   #5A5750;
+  --ink-soft:  #8E8B82;
+
+  --accent:    #0B5F8A;
+  --accent-dk: #094A6D;
+  --highlight: #C78B2D;
+  --highlight-soft: rgba(199, 139, 45, .12);
+
+  --cluster-0: #0B5F8A;
+  --cluster-1: #2D936C;
+  --cluster-2: #C78B2D;
+  --cluster-3: #A0466E;
+  --cluster-4: #5B7BA5;
+  --cluster-5: #D96846;
+  --cluster-6: #6A8E4E;
+  --cluster-7: #7C6AAE;
+
+  --radius:    6px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.04);
+}
+
+/* ── reset & base ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.65 'Times New Roman', Times, serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ── layout ───────────────────────────────────────────────────── */
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 28px; }
+
+/* ── top nav ──────────────────────────────────────────────────── */
+.top-nav {
+  display: flex; gap: 20px; margin-bottom: 14px;
+}
+.top-nav a {
+  font: 400 .82rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: rgba(255,255,255,.55); text-decoration: none;
+  transition: color .15s;
+}
+.top-nav a:hover { color: #fff; text-decoration: none; }
+
+/* ── header: dark broadcast band ──────────────────────────────── */
+.masthead {
+  background: linear-gradient(135deg, #0F1923 0%, #1A2A38 100%);
+  color: #fff;
+  padding: 42px 0 36px;
+  margin-bottom: 40px;
+}
+.masthead .wrap { display: flex; flex-direction: column; gap: 6px; }
+.masthead .badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 500 .68rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--highlight); margin-bottom: 8px;
+}
+.masthead .badge::before {
+  content: ''; display: block; width: 18px; height: 2px;
+  background: var(--highlight);
+}
+.masthead h1 {
+  font: 400 clamp(1.9rem, 4.5vw, 2.8rem)/1.15 'Times New Roman', Times, serif;
+  letter-spacing: -.015em;
+}
+.masthead .sub {
+  color: #93A3B5; font-size: .95rem; max-width: 56ch; margin-top: 4px;
+}
+
+/* ── search bar ───────────────────────────────────────────────── */
+.search-section { margin-bottom: 36px; }
+
+.search-bar {
+  display: flex; gap: 0; align-items: stretch;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: border-color .2s;
+}
+.search-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(11, 95, 138, .12);
+}
+.search-bar .icon {
+  display: flex; align-items: center; padding: 0 16px;
+  color: var(--ink-soft);
+}
+.search-bar input[type=text] {
+  flex: 1; border: 0; padding: 15px 0; font: inherit; font-size: 1rem;
+  background: transparent; color: var(--ink); outline: none;
+  min-width: 0;
+}
+.search-bar input::placeholder { color: var(--ink-soft); }
+.search-bar button {
+  background: var(--accent); color: #fff; border: 0;
+  padding: 0 28px; font: 500 .78rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  transition: background .15s;
+}
+.search-bar button:hover { background: var(--accent-dk); }
+
+.search-hint {
+  margin-top: 10px; font-size: .82rem; color: var(--ink-soft);
+}
+.search-hint code {
+  background: var(--border-lt); padding: 2px 6px; border-radius: 3px;
+  font-family: 'Times New Roman', Times, serif; font-size: .78rem;
+}
+
+/* ── stat pills row ───────────────────────────────────────────── */
+.stats-row {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px;
+}
+.stat-pill {
+  display: flex; align-items: baseline; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-pill .val {
+  font: 500 1.35rem/1 'Times New Roman', Times, serif;
+  color: var(--accent);
+}
+.stat-pill .lbl {
+  font-size: .8rem; color: var(--ink-soft); text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+/* ── cluster grid ─────────────────────────────────────────────── */
+.section-label {
+  font: 500 .7rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px; margin-bottom: 40px;
+}
+.cluster-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  box-shadow: var(--shadow-sm); transition: box-shadow .2s, transform .15s;
+  cursor: default; border-left: 3px solid var(--cluster-0);
+}
+.cluster-card:nth-child(8n+2) { border-left-color: var(--cluster-1); }
+.cluster-card:nth-child(8n+3) { border-left-color: var(--cluster-2); }
+.cluster-card:nth-child(8n+4) { border-left-color: var(--cluster-3); }
+.cluster-card:nth-child(8n+5) { border-left-color: var(--cluster-4); }
+.cluster-card:nth-child(8n+6) { border-left-color: var(--cluster-5); }
+.cluster-card:nth-child(8n+7) { border-left-color: var(--cluster-6); }
+.cluster-card:nth-child(8n+8) { border-left-color: var(--cluster-7); }
+
+.cluster-card:hover {
+  box-shadow: var(--shadow-md); transform: translateY(-2px);
+}
+.cluster-card .cid {
+  font: 500 .68rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.cluster-card .cname {
+  font: 400 1.05rem/1.35 'Times New Roman', Times, serif;
+  color: var(--ink);
+}
+.cluster-card .ccount {
+  margin-top: 8px; font-size: .78rem; color: var(--ink-soft);
+}
+
+/* ── callout / methodology note ───────────────────────────────── */
+.callout {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: var(--radius);
+  padding: 20px 24px; margin: 30px 0;
+  font-size: .92rem; line-height: 1.7; color: var(--ink-mid);
+}
+.callout.warn { border-left-color: var(--highlight); }
+.callout .callout-title {
+  font: 500 .68rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 8px;
+}
+
+/* ── target player card ───────────────────────────────────────── */
+.player-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  overflow: hidden; margin: 0 0 32px;
+}
+.player-card-header {
+  background: linear-gradient(135deg, #0F1923 0%, #1A2A38 100%);
+  color: #fff; padding: 28px 28px 24px; position: relative;
+}
+.player-card-header .eyebrow {
+  font: 500 .65rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--highlight); margin-bottom: 10px;
+}
+.player-card-header .name {
+  font: 400 2rem/1.15 'Times New Roman', Times, serif;
+}
+.player-card-body { padding: 20px 28px 24px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip {
+  font: 400 .72rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .04em; border-radius: 20px;
+  padding: 6px 14px; background: rgba(255,255,255,.1);
+  color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.15);
+}
+.chip.gold {
+  background: var(--highlight-soft);
+  color: var(--highlight); border-color: rgba(199, 139, 45, .3);
+}
+/* chips in body (light context) */
+.player-card-body .chip {
+  background: var(--bg); color: var(--ink-mid);
+  border-color: var(--border);
+}
+.player-card-body .chip.gold {
+  background: var(--highlight-soft); color: var(--highlight);
+  border-color: rgba(199,139,45,.3);
+}
+
+/* ── results table ────────────────────────────────────────────── */
+.table-wrapper {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow-x: auto;
+  box-shadow: var(--shadow-sm); margin-bottom: 32px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; font: 500 .65rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+  padding: 14px 16px 12px; border-bottom: 2px solid var(--border);
+  position: sticky; top: 0; background: var(--surface);
+  white-space: nowrap;
+}
+td {
+  padding: 12px 16px; border-bottom: 1px solid var(--border-lt);
+  font-size: .9rem; vertical-align: middle;
+}
+td.num {
+  font-family: 'Times New Roman', Times, serif;
+  font-variant-numeric: tabular-nums; font-size: .85rem;
+}
+tbody tr { transition: background .1s; }
+tbody tr:hover td { background: rgba(11, 95, 138, .04); }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* rank badge in first column */
+.rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  font: 500 .72rem/1 'Times New Roman', Times, serif;
+  background: var(--bg); color: var(--ink-mid);
+}
+tbody tr:first-child .rank {
+  background: var(--highlight-soft); color: var(--highlight);
+}
+
+/* ── methodology panel ────────────────────────────────────────── */
+.method-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; margin: 24px 0 40px;
+}
+.method-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+}
+.method-item .mi-num {
+  font: 500 .65rem/1 'Times New Roman', Times, serif;
+  color: var(--accent); letter-spacing: .1em; margin-bottom: 6px;
+}
+.method-item .mi-title {
+  font: 400 1rem/1.35 'Times New Roman', Times, serif;
+  margin-bottom: 4px;
+}
+.method-item .mi-desc {
+  font-size: .84rem; color: var(--ink-mid); line-height: 1.55;
+}
+
+/* ── footer ───────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border); margin-top: 48px;
+  padding: 24px 0 48px; color: var(--ink-soft); font-size: .82rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+}
+
+/* ── utilities ────────────────────────────────────────────────── */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ── viz grid ─────────────────────────────────────────────────── */
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px; margin-bottom: 24px;
+}
+.viz-grid-sm {
+  grid-template-columns: 1fr 1fr;
+}
+.viz-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+.viz-title {
+  font: 400 1.15rem/1.3 'Times New Roman', Times, serif;
+  color: var(--ink); margin-bottom: 2px;
+}
+.viz-sub {
+  font-size: .8rem; color: var(--ink-soft); margin-bottom: 16px;
+}
+.chart-wrap {
+  position: relative; height: 320px;
+}
+.chart-wrap-sm {
+  height: 240px;
+}
+
+/* ── skill bars (top/bottom) ──────────────────────────────────── */
+.skill-section-label {
+  font: 400 .72rem/1 'Times New Roman', Times, serif;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 10px;
+}
+.skill-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.skill-name {
+  flex: 0 0 120px; font-size: .82rem; color: var(--ink-mid);
+  text-align: right; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skill-track {
+  flex: 1; height: 10px; background: var(--border-lt);
+  border-radius: 5px; overflow: hidden;
+}
+.skill-fill {
+  height: 100%; border-radius: 5px;
+  transition: width .4s ease;
+}
+.skill-val {
+  flex: 0 0 32px; font: 500 .82rem/1 'Times New Roman', Times, serif;
+  color: var(--ink); text-align: right;
+}
+
+/* ── clickable rows ───────────────────────────────────────────── */
+.clickable-row { cursor: pointer; }
+.clickable-row:hover td { background: rgba(11, 95, 138, .04); }
+.clickable-row.active-row td {
+  background: var(--highlight-soft) !important;
+  border-bottom-color: rgba(199, 139, 45, .25);
+}
+.clickable-row.active-row .rank {
+  background: var(--highlight); color: #fff;
+}
+
+/* ── responsive ───────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .masthead { padding: 28px 0 24px; margin-bottom: 28px; }
+  .masthead h1 { font-size: 1.7rem; }
+  .cluster-grid { grid-template-columns: 1fr; }
+  .method-grid { grid-template-columns: 1fr; }
+  .viz-grid, .viz-grid-sm { grid-template-columns: 1fr; }
+  .chart-wrap { height: 280px; }
+  table { font-size: .82rem; }
+  td, th { padding: 10px 12px; }
+  .player-card-header { padding: 20px; }
+  .player-card-body { padding: 16px 20px; }
+  .player-card-header .name { font-size: 1.5rem; }
+  .skill-name { flex: 0 0 90px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
