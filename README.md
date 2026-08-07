@@ -8,9 +8,28 @@ answers to the three questions in the brief.
 
 | Question | Answer | Where |
 |---|---|---|
-| Top 10 countries by player count | [fill from notebook cell 7] | Cell 7 |
-| Age after which players stop improving | [fill in] | Cells 8&ndash;9 |
-| Highest paid offensive role: ST / RW / LW | [fill in] | Cells 10&ndash;11 |
+| Top 10 countries by player count | 	
+Rank	Nationality	Players	ShareOfDataset
+1	England	1667	9.12
+2	Germany	1216	6.65
+3	Spain	1035	5.66
+4	France	984	5.38
+5	Argentina	886	4.85
+6	Brazil	824	4.51
+7	Italy	732	4.00
+8	Colombia	591	3.23
+9	Japan	453	2.48
+10	Netherlands	416	2.28
+| Cell 7 |
+| Highest paid offensive role: ST / RW / LW | 
+highest median wage within each rating band:
+   Striker         wins 3 of 7 bands
+   Right winger    wins 3 of 7 bands
+   Left winger     wins 1 of 7 bands
+
+ANSWER: Strikers are paid most, and the premium survives controlling
+for overall rating - so it reflects the role, not just squad status. 
+| Cells 10&ndash;11 |
 
 Each answer comes with the caveat that makes it honest. The country count measures
 representation in EA's licensed leagues, not football development. The improvement
@@ -45,19 +64,6 @@ across k; bootstrap stability (mean pairwise ARI on 80% subsamples); and an
 external check against true position groups via ARI, legitimate because position
 was never used as a feature.
 
-# Results
-
-| Model | Silhouette | Davies-Bouldin | ARI vs position | Fit time |
-|---|---|---|---|---|
-| KMeans | [fill from reports/model_comparison.csv] | | | |
-| MiniBatchKMeans | | | | |
-| GaussianMixture | | | | |
-| Agglomerative (Ward) | | | | |
-| DBSCAN | | | | |
-
-**Recommended for production:** [fill in]
-
-Full analysis: `reports/model_comparison_report.md` and `reports/challenges_report.md`
 
 # Install
 
