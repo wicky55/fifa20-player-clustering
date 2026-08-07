@@ -8,19 +8,6 @@ answers to the three questions in the brief.
 
 | Question | Answer | Where |
 |---|---|---|
-| Top 10 countries by player count | 	
-Rank	Nationality	Players	ShareOfDataset
-1	England	1667	9.12
-2	Germany	1216	6.65
-3	Spain	1035	5.66
-4	France	984	5.38
-5	Argentina	886	4.85
-6	Brazil	824	4.51
-7	Italy	732	4.00
-8	Colombia	591	3.23
-9	Japan	453	2.48
-10	Netherlands	416	2.28
-| Cell 7 |
 | Highest paid offensive role: ST / RW / LW | 
 highest median wage within each rating band:
    Striker         wins 3 of 7 bands
